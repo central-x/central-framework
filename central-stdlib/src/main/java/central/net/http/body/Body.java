@@ -48,6 +48,11 @@ public interface Body extends AutoCloseable {
     /// 数据长度
     Long getContentLength();
 
+    /// Body 是否可重复使用（重复获取 InputStream）
+    default boolean isReusable() {
+        return false;
+    }
+
     /// 数据流
     InputStream getInputStream() throws IOException;
 

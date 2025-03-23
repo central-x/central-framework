@@ -50,6 +50,6 @@ public class UpdateHandler implements MapperHandler {
         // 获取更新条件
         var conditions = (Conditions<?>) Arrayx.getOrNull(args, 1);
         var script = builder.forUpdate(executor, meta, entity, conditions);
-        return executor.execute(script) > 0;
+        return executor.execute(script);
     }
 }

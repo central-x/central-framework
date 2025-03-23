@@ -24,6 +24,7 @@
 
 package central.sql.datasource.migration.data;
 
+import central.bean.Codeable;
 import central.sql.data.ModifiableEntity;
 import central.validation.Label;
 import jakarta.persistence.Id;
@@ -42,7 +43,7 @@ import java.io.Serial;
 @AllArgsConstructor
 @Table(name = "X_DS_MIGRATION")
 @EqualsAndHashCode(callSuper = true)
-public class MigrationEntity extends ModifiableEntity {
+public class MigrationEntity extends ModifiableEntity implements Codeable {
     @Serial
     private static final long serialVersionUID = -7696908724965166361L;
 

@@ -54,10 +54,12 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.experimental.ExtensionMethod;
+import org.springframework.util.ReflectionUtils;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
+import java.lang.reflect.Field;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -284,7 +286,7 @@ public class StandardMetaManager implements SqlMetaManager {
         }
     }
 
-    @SneakyThrows(NoSuchFieldException.class)
+    //    @SneakyThrows(NoSuchFieldException.class)
     private void buildProperty(EntityMeta entity, PropertyDescriptor property) {
         if (property.getWriteMethod() == null || property.getReadMethod() == null) {
             // 读方法和写方法都必不可少
@@ -293,7 +295,7 @@ public class StandardMetaManager implements SqlMetaManager {
 
         var meta = new PropertyMeta();
 
-        var field = property.getWriteMethod().getDeclaringClass().getDeclaredField(property.getName());
+        Field field = ReflectionUtils.findField(entity.getType(), property.getName());
 
         meta.setName(property.getName());
         meta.setDescriptor(property);
@@ -303,6 +305,7 @@ public class StandardMetaManager implements SqlMetaManager {
         if (column == null) {
             column = field.getAnnotation(Column.class);
         }
+
         if (column != null) {
             if (column.name().isNotBlank()) {
                 meta.setColumnName(column.name());

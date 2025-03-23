@@ -154,7 +154,9 @@ public class ShiroFilter extends BasicHttpAuthenticationFilter {
         }
     }
 
-    /// 开发者在 Controller 的方法中，可以通过 @RequestAttribute String accountId 来获取帐户唯一标识
+    /// 开发者在 Controller 的方法中，可以通过 `@RequestAttribute String accountId` 来获取帐户唯一标识
+    ///
+    /// 注意：
     ///
     /// 无论 JWT 是认证通过还是不通过，都应该返回 true，只有标了注解的方法，才会被切面拦截
     ///

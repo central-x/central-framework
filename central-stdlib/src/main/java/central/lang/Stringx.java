@@ -36,7 +36,9 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /// String 工具包
 ///
@@ -277,12 +279,20 @@ public class Stringx {
 
     /// 截取指定字符串之前的字符
     public static String substringBefore(@Nonnull String text, @Nonnull String delimiter) {
-        return text.substring(0, text.indexOf(delimiter));
+        var index = text.indexOf(delimiter);
+        if (index == -1) {
+            return text;
+        }
+        return text.substring(0, index);
     }
 
     /// 截取指定字符串之后的字符
     public static String substringAfter(@Nonnull String text, @Nonnull String delimiter) {
-        return text.substring(text.indexOf(delimiter));
+        var index = text.indexOf(delimiter);
+        if (index == -1) {
+            return text;
+        }
+        return text.substring(index);
     }
 
     public static String emptyToNull(String string) {
@@ -290,47 +300,122 @@ public class Stringx {
     }
 
 
-//    /// 格式化字符串，使用 {name} 作为占位符，从 args 取值替换
-//    ///
-//    /// 例：
-//    /// ```java
-//    /// // Hello Alan
-//    /// var content = Stringx.format("Hello {name}", Map.of("name", "Alan", "user", "alan"));
-//    /// ```
-//    ///
-//    /// 如果未找到可以替换的，将保留原来的内容，例：
-//    /// ```java
-//    /// // Hello {name}
-//    /// var content = Stringx.format("Hello {name}", Map.of("user", "Alan"));
-//    /// ```
-//    ///
-//    /// @param format 待格式化字符串
-//    /// @param args   占位值
-//    /// @return 已格式化字符串
-//    public static @Nonnull String format(@Nonnull String format, Map<String, Object> args) {
-//
-//    }
-//
-//    /// 格式化字符串，使用 {num} 作为占位符
-//    ///
-//    /// 例：
-//    /// ```java
-//    /// // Hello Alan, how are you
-//    /// var content = Stringx.format("Hello {0}, how are {1}", "Alan", "you")
-//    /// ```
-//    ///
-//    /// 如果指定下标没有参数，则保留原参数，例：
-//    /// ```java
-//    /// // Hello {3}
-//    /// var content = Stringx.format("Hello {3}, how are you {1}", "Alan", "you")
-//    /// ```
-//    ///
-//    /// @param format 待格式化字符串
-//    /// @param args   参数
-//    /// @return 已格式化字符串
-//    public static @Nonnull String format2(@Nonnull String format, Object... args) {
-//
-//    }
+    /// 格式化字符串，使用 {name} 作为占位符，从 args 取值替换
+    ///
+    /// 例：
+    /// ```java
+    /// // Hello Alan
+    /// var content = Stringx.format("Hello {name}", Map.of("name", "Alan", "user", "alan"));
+    /// ```
+    ///
+    /// 如果未找到可以替换的，将保留原来的内容，例：
+    /// ```java
+    /// // Hello {name}
+    /// var content = Stringx.format("Hello {name}", Map.of("user", "Alan"));
+    /// ```
+    ///
+    /// @param format 待格式化字符串
+    /// @param args   占位值
+    /// @return 已格式化字符串
+    public static @Nonnull String format(@Nonnull String format, Map<String, Object> args) {
+        if (args == null || args.isEmpty()) {
+            return format;
+        }
+
+        var sb = new StringBuilder(format.length() + 50);
+        var i = 0;
+
+        while (i < format.length()) {
+            var openBrace = format.indexOf('{', i);
+            if (openBrace == -1) {
+                sb.append(format, i, format.length());
+                break;
+            }
+
+            var closeBrace = format.indexOf('}', openBrace + 1);
+            if (closeBrace == -1) {
+                sb.append(format, i, format.length());
+                break;
+            }
+
+            var key = format.substring(openBrace + 1, closeBrace);
+
+            sb.append(format, i, openBrace);
+            if (args.containsKey(key)) {
+                var value = args.get(key);
+                sb.append(value != null ? value.toString() : "null");
+            } else {
+                sb.append(format, openBrace, closeBrace + 1);
+            }
+
+            i = closeBrace + 1;
+        }
+
+        return sb.toString();
+    }
+
+    /// 格式化字符串，使用 {num} 作为占位符
+    ///
+    /// 例：
+    /// ```java
+    /// // Hello Alan, how are you
+    /// var content = Stringx.format("Hello {0}, how are {1}", List.of("Alan", "you"));
+    /// ```
+    ///
+    /// 如果指定下标没有参数，则保留原参数，例：
+    /// ```java
+    /// // Hello {3}
+    /// var content = Stringx.format("Hello {3}, how are you {1}", List.of("Alan", "you"));
+    /// ```
+    ///
+    /// @param format 待格式化字符串
+    /// @param args   参数
+    /// @return 已格式化字符串
+    public static @Nonnull String format(@Nonnull String format, List<Object> args) {
+        if (args == null || args.isEmpty()) {
+            return format;
+        }
+
+        var sb = new StringBuilder(format.length() + 50);
+        var i = 0;
+
+        while (i < format.length()) {
+            var openBrace = format.indexOf('{', i);
+            if (openBrace == -1) {
+                sb.append(format, i, format.length());
+                break;
+            }
+
+            var closeBrace = format.indexOf('}', openBrace + 1);
+            if (closeBrace == -1) {
+                sb.append(format, i, format.length());
+                break;
+            }
+
+            var indexStr = format.substring(openBrace + 1, closeBrace);
+            int index;
+            try {
+                index = Integer.parseInt(indexStr);
+            } catch (NumberFormatException e) {
+                // 不是有效的数字索引，原样复制
+                sb.append(format, i, openBrace + 1);
+                i = openBrace + 1;
+                continue;
+            }
+
+            sb.append(format, i, openBrace);
+            if (index >= 0 && index < args.size()) {
+                var value = args.get(index);
+                sb.append(value != null ? value.toString() : "");
+            } else {
+                sb.append(format, openBrace, closeBrace + 1);
+            }
+
+            i = closeBrace + 1;
+        }
+
+        return sb.toString();
+    }
 
     /// 格式化字符串，使用 {} 作为占位符
     ///

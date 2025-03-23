@@ -26,6 +26,7 @@ package central.sql.proxy;
 
 import central.bean.Page;
 import central.sql.data.Entity;
+import central.sql.proxy.mapper.*;
 import central.sql.query.Columns;
 import central.sql.query.Conditions;
 import central.sql.query.Orders;
@@ -40,12 +41,15 @@ import java.util.List;
 public interface Mapper<E extends Entity> {
     /// 销毁 ORM 实例
     /// 注意，本操作会导致整个 ORM 需要重新初始化
+    ///
+    /// @see DestroyHandler
     void destroy();
 
     /// 创建其它 Mapper
     ///
     /// @param mapper Mapper 类型
     /// @return Mapper 实例
+    /// @see GetMapperHandler
     <T extends Mapper<?>> T getMapper(Class<T> mapper);
 
     /// 插入单条数据
@@ -56,6 +60,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param entity 数据实体
     /// @return 是否插入成功
+    /// @see InsertHandler
     boolean insert(@Nonnull E entity);
 
     /// 批量插入数据
@@ -66,6 +71,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param entities 数据实体
     /// @return 已插入的数据数量
+    /// @see InsertBatchHandler
     long insertBatch(@Nonnull List<? extends E> entities);
 
     /// 根据主键批量删除数据
@@ -76,6 +82,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param ids 数据主键
     /// @return 受影响数据量
+    /// @see DeleteByIdsHandler
     long deleteByIds(List<String> ids);
 
     /// 根据主键删除数据
@@ -86,36 +93,42 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param id 数据主键
     /// @return 受影响数据量
+    /// @see DeleteByIdHandler
     long deleteById(@Nonnull String id);
 
     /// 根据条件删除数据
     ///
     /// @param conditions 参数条件，如果条件为空，将清空表
     /// @return 受影响的数据量
+    /// @see DeleteByHandler
     long deleteBy(@Nullable Conditions<? extends E> conditions);
 
     /// 清空表
     ///
     /// @return 受影响的数据量
+    /// @see DeleteAllHandler
     long deleteAll();
 
     /// 更新数据
     ///
     /// @param entity 待更新数据实体(主键不能为空)
     /// @return 是否更新成功
-    boolean update(@Nonnull E entity);
+    /// @see UpdateHandler
+    long update(@Nonnull E entity);
 
     /// 仅更新字段不为 null 的信息
     ///
     /// @param entity 待更新数据实体(主键不能为空)
     /// @return 是否更新成功
-    boolean updateBy(@Nonnull E entity);
+    /// @see UpdateByHandler
+    long updateBy(@Nonnull E entity);
 
     /// 根据条件更新数据
     ///
     /// @param entity     待更新数据实体（主键为空）
     /// @param conditions 条件
     /// @return 受影响数据量
+    /// @see UpdateByHandler
     long updateBy(@Nonnull E entity, @Nullable Conditions<? extends E> conditions);
 
     /// 根据主键查询
@@ -128,6 +141,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param id 主键
     /// @return 数据实体
+    /// @see FindByIdHandler
     @Nullable
     E findById(@Nullable String id);
 
@@ -142,6 +156,7 @@ public interface Mapper<E extends Entity> {
     /// @param id      主键
     /// @param columns 字段列表
     /// @return 数据实体
+    /// @see FindByIdHandler
     @Nullable
     E findById(@Nullable String id, @Nullable Columns<? extends E> columns);
 
@@ -153,6 +168,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param ids 主键列表
     /// @return 数据实体列表
+    /// @see FindByIdsHandler
     @Nonnull
     List<E> findByIds(@Nullable List<String> ids);
 
@@ -165,6 +181,7 @@ public interface Mapper<E extends Entity> {
     /// @param ids     主键列表
     /// @param columns 字段列表
     /// @return 数据实体列表
+    /// @see FindByIdsHandler
     @Nonnull
     List<E> findByIds(@Nullable List<String> ids, @Nullable Columns<? extends E> columns);
 
@@ -173,6 +190,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 实体数据
+    /// @see FindFirstByHandler
     @Nullable
     E findFirstBy(@Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -182,6 +200,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 实体数据
+    /// @see FindFirstByHandler
     @Nullable
     E findFirstBy(@Nullable Columns<? extends E> columns, @Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -189,6 +208,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param conditions 查询条件
     /// @return 实体数据
+    /// @see FindFirstByHandler
     @Nullable
     E findFirstBy(@Nullable Conditions<? extends E> conditions);
 
@@ -197,6 +217,7 @@ public interface Mapper<E extends Entity> {
     /// @param columns    字段列表
     /// @param conditions 查询条件
     /// @return 实体数据
+    /// @see FindFirstByHandler
     @Nullable
     E findFirstBy(@Nullable Columns<? extends E> columns, @Nullable Conditions<? extends E> conditions);
 
@@ -207,6 +228,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 实体列表
+    /// @see FindByHandler
     @Nonnull
     List<E> findBy(@Nullable Long first, @Nullable Long offset, @Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -218,6 +240,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 实体列表
+    /// @see FindByHandler
     @Nonnull
     List<E> findBy(@Nullable Long first, @Nullable Long offset, @Nullable Columns<? extends E> columns, @Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -226,6 +249,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 过滤条件
     /// @param orders     排序
     /// @return 实体列表
+    /// @see FindByHandler
     @Nonnull
     List<E> findBy(@Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -235,6 +259,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 实体列表
+    /// @see FindByHandler
     @Nonnull
     List<E> findBy(@Nullable Columns<? extends E> columns, @Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -243,6 +268,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param conditions 过滤条件
     /// @return 实体列表
+    /// @see FindByHandler
     @Nonnull
     List<E> findBy(@Nullable Conditions<? extends E> conditions);
 
@@ -251,6 +277,7 @@ public interface Mapper<E extends Entity> {
     /// @param columns    字段列表
     /// @param conditions 查询条件
     /// @return 实体列表
+    /// @see FindByHandler
     @Nonnull
     List<E> findBy(@Nullable Columns<? extends E> columns, @Nullable Conditions<? extends E> conditions);
 
@@ -258,6 +285,7 @@ public interface Mapper<E extends Entity> {
     ///
     /// @param orders 排序
     /// @return 实体列表
+    /// @see FindAllHandler
     @Nonnull
     List<E> findAll(@Nullable Orders<? extends E> orders);
 
@@ -266,12 +294,14 @@ public interface Mapper<E extends Entity> {
     /// @param columns 字段列表
     /// @param orders  查询条件
     /// @return 实体列表
+    /// @see FindAllHandler
     @Nonnull
     List<E> findAll(@Nullable Columns<? extends E> columns, @Nullable Orders<? extends E> orders);
 
     /// 获取所有数据
     ///
     /// @return 实体列表
+    /// @see FindAllHandler
     @Nonnull
     List<E> findAll();
 
@@ -282,6 +312,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 分页结果
+    /// @see FindPageByHandler
     @Nonnull
     Page<E> findPageBy(@Nonnull Long pageIndex, @Nonnull Long pageSize, @Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -293,6 +324,7 @@ public interface Mapper<E extends Entity> {
     /// @param conditions 查询条件
     /// @param orders     排序
     /// @return 分页结果
+    /// @see FindPageByHandler
     @Nonnull
     Page<E> findPageBy(@Nonnull Long pageIndex, @Nonnull Long pageSize, @Nullable Columns<? extends E> columns, @Nullable Conditions<? extends E> conditions, @Nullable Orders<? extends E> orders);
 
@@ -303,21 +335,26 @@ public interface Mapper<E extends Entity> {
     /// ```
     ///
     /// @return 数量
+    /// @see CountHandler
     long count();
 
     /// 根据条件查询数量
     ///
     /// @param conditions 条件参数
     /// @return 数量
+    /// @see CountByHandler
     long countBy(@Nullable Conditions<? extends E> conditions);
 
     /// 根据条件查询数据是否存在
     ///
     /// @param conditions 条件参数
     /// @return 是否存在满足条件的数据
+    /// @see ExistsByHandler
     boolean existsBy(@Nullable Conditions<? extends E> conditions);
 
     /// 打印 Mapper 信息
+    ///
+    /// @see ToStringHandler
     @Override
     String toString();
 }

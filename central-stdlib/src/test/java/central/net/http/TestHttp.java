@@ -24,7 +24,10 @@
 
 package central.net.http;
 
+import central.io.Filex;
+import central.io.IOStreamx;
 import central.lang.reflect.TypeRef;
+import central.net.http.body.extractor.FileExtractor;
 import central.net.http.body.extractor.JsonExtractor;
 import central.net.http.body.request.JsonBody;
 import central.net.http.body.request.MultipartFormBody;
@@ -44,6 +47,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardOpenOption;
 import java.util.Map;
 
 /// Http Test Cases
@@ -172,6 +177,34 @@ public abstract class TestHttp {
                 Assertions.assertEquals("test.txt", upload.getOriginalFilename());
                 Assertions.assertEquals("Hello World".getBytes(StandardCharsets.UTF_8).length, upload.getSize());
                 Assertions.assertEquals(MediaType.TEXT_PLAIN.toString(), upload.getContentType());
+            }
+        }
+    }
+
+    /// Test Download
+    @Test
+    public void case7() throws Throwable {
+        // 测试小文件下载
+        try (var request = HttpRequest.get(HttpUrl.of("/api/downloads?type=small"))) {
+            try (var response = this.client.execute(request)) {
+                var file = response.getBody().extract(FileExtractor.of(this.client.getTmp()));
+                Assertions.assertTrue(file.exists());
+                Assertions.assertEquals("test.txt", file.getName());
+                Assertions.assertEquals("This is the file content", IOStreamx.readText(Files.newInputStream(file.toPath(), StandardOpenOption.READ), StandardCharsets.UTF_8));
+
+                Filex.delete(file);
+            }
+        }
+
+        // 测试大文件下载
+        try (var request = HttpRequest.get(HttpUrl.of("/api/downloads?type=large"))) {
+            try (var response = this.client.execute(request)) {
+                var file = response.getBody().extract(FileExtractor.of(this.client.getTmp()));
+                Assertions.assertTrue(file.exists());
+                Assertions.assertEquals("test.txt", file.getName());
+                Assertions.assertEquals(Guidx.nextID().length() * 1000000L, file.length());
+
+                Filex.delete(file);
             }
         }
     }

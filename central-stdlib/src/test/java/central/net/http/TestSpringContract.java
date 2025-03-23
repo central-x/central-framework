@@ -36,6 +36,7 @@ import central.net.http.server.controller.param.AccountParams;
 import central.util.Guidx;
 import central.util.Mapx;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
@@ -158,11 +159,26 @@ public class TestSpringContract {
     /// Test Download
     @Test
     public void case7() throws Exception {
-        var file = this.server.download(Guidx.nextID());
-        assertTrue(file.exists());
-        assertEquals("test.txt", file.getName());
-        var content = Filex.readText(file, StandardCharsets.UTF_8);
-        assertEquals("This is the file content", content);
+        {
+            // 测试小文件下载
+            var file = this.server.download("small");
+            assertTrue(file.exists());
+            assertEquals("test.txt", file.getName());
+            var content = Filex.readText(file, StandardCharsets.UTF_8);
+            assertEquals("This is the file content", content);
+            
+            Filex.delete(file);
+        }
+
+        {
+            // 测试小文件下载
+            var file = this.server.download("large");
+            Assertions.assertTrue(file.exists());
+            Assertions.assertEquals("test.txt", file.getName());
+            Assertions.assertEquals(Guidx.nextID().length() * 1000000L, file.length());
+
+            Filex.delete(file);
+        }
     }
 
     /// Test default method
@@ -208,8 +224,8 @@ public class TestSpringContract {
         @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
         Upload upload(@RequestPart File file);
 
-        @GetMapping(value = "/download")
-        File download(@RequestParam String fileId);
+        @GetMapping(value = "/downloads")
+        File download(@RequestParam String type);
 
         default String testDefault() {
             return "success";

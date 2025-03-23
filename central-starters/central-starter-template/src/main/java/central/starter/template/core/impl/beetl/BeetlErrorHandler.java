@@ -154,8 +154,7 @@ public class BeetlErrorHandler implements ErrorHandler {
         }
 
         endLine = startLine + 6;
-        return new int[]
-                {startLine, endLine};
+        return new int[] {startLine, endLine};
     }
 
     protected String getDateTime() {

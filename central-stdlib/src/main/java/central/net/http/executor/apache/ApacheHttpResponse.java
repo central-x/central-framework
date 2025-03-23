@@ -35,11 +35,7 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.UUID;
 
 /// Apache Http Response
 ///
@@ -60,9 +56,8 @@ public class ApacheHttpResponse extends HttpResponse {
         for (var header : response.getHeaders()) {
             this.headers.add(header.getName(), header.getValue());
         }
-        var cache = Files.createDirectories(Path.of("tmp", "http"));
-        this.body = new ReusableBody(new File(cache.toFile(), UUID.randomUUID() + ".tmp"),
-                new InputStreamBody(response.getEntity().getContent(), this.headers));
+
+        this.body = new ReusableBody(new InputStreamBody(response.getEntity().getContent(), this.headers));
     }
 
     @Override

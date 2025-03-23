@@ -133,23 +133,45 @@ public class IndexController {
         return upload;
     }
 
-    @GetMapping("/download")
-    public void download(@RequestParam String fileId, HttpServletResponse response) throws Exception {
-        var content = "This is the file content";
-        var body = new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
+    @GetMapping("/downloads")
+    public void download(@RequestParam String type, HttpServletResponse response) throws Exception {
+        if ("small".equals(type)) {
+            // 测试下载小文件，
+            var content = "This is the file content";
+            var body = new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8));
 
-        // 设置状态码
-        response.setStatus(200);
-        // 设置文件名
-        response.setHeader(HttpHeaders.CONTENT_DISPOSITION, Stringx.format("attachment;filename=\"{}\";filename*=utf-8''{}", "test.txt", "test.txt"));
-        // 设置响应类型
-        response.setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM_VALUE);
-        // 设置响应长度
-        response.setHeader(HttpHeaders.CONTENT_LENGTH, String.valueOf(body.available()));
+            // 设置状态码
+            response.setStatus(200);
+            // 设置文件名
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, Stringx.format("attachment;filename=\"{}\";filename*=utf-8''{}", "test.txt", "test.txt"));
+            // 设置响应类型
+            response.setHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM_VALUE);
+            // 设置响应长度
+            response.setHeader(HttpHeaders.CONTENT_LENGTH, String.valueOf(body.available()));
 
-        // 写响应
-        try (body; var output = response.getOutputStream()) {
-            IOStreamx.transfer(body, output);
+            // 写响应
+            try (body; var output = response.getOutputStream()) {
+                IOStreamx.transfer(body, output);
+            }
+        } else {
+            // 测试下载大文件
+            // 设置状态码
+            response.setStatus(200);
+            // 设置文件名
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, Stringx.format("attachment;filename=\"{}\";filename*=utf-8''{}", "test.txt", "test.txt"));
+            // 设置响应类型
+            response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
+            // 设置响应长度
+            response.setContentLength(Guidx.nextID().length() * 1000000);
+
+            // 写响应
+            try (var bufferedOutput = IOStreamx.buffered(response.getOutputStream())) {
+                for (int i = 0; i < 1000000; i++) {
+                    bufferedOutput.write(Guidx.nextID().getBytes(StandardCharsets.UTF_8));
+                }
+
+                bufferedOutput.flush();
+            }
         }
     }
 }

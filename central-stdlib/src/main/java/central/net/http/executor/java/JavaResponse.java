@@ -26,10 +26,11 @@ package central.net.http.executor.java;
 
 import central.net.http.HttpRequest;
 import central.net.http.body.Body;
+import central.net.http.body.InputStreamBody;
+import central.net.http.body.ReusableBody;
 import lombok.Getter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 
 import java.io.InputStream;
 import java.net.http.HttpResponse;
@@ -45,52 +46,18 @@ public class JavaResponse extends central.net.http.HttpResponse {
     @Getter
     private final HttpHeaders headers = new HttpHeaders();
 
+    @Getter
+    private final Body body;
+
     public JavaResponse(HttpRequest request, HttpResponse<InputStream> response) {
         super(request);
         this.response = response;
         this.response.headers().map().forEach(this.headers::addAll);
+        this.body = new ReusableBody(new InputStreamBody(this.response.body(), this.headers));
     }
 
     @Override
     public HttpStatus getStatus() {
         return HttpStatus.resolve(response.statusCode());
-    }
-
-    @Override
-    public Body getBody() {
-        return new ResponseBody(this.headers, this.response.body());
-    }
-
-    private static class ResponseBody implements Body {
-        @Getter
-        private final InputStream inputStream;
-
-        @Getter
-        private final HttpHeaders headers;
-
-        private ResponseBody(HttpHeaders headers, InputStream body) {
-            this.headers = headers;
-            this.inputStream = body;
-        }
-
-        @Override
-        public MediaType getContentType() {
-            return this.headers.getContentType();
-        }
-
-        @Override
-        public Long getContentLength() {
-            return this.headers.getContentLength();
-        }
-
-        @Override
-        public String description() {
-            return "<binary>";
-        }
-
-        @Override
-        public void close() throws Exception {
-            this.inputStream.close();
-        }
     }
 }

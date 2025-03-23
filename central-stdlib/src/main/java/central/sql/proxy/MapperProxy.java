@@ -136,7 +136,9 @@ public class MapperProxy<T extends Mapper<?>> implements InvocationHandler {
                 // 查看是否已经注册了方法处理器
                 var handler = this.handlers.get(method.getName());
                 if (handler != null) {
-                    return handler.handle(this, this.executor, this.executor.getSource().getDialect().getBuilder(), this.executor.getMetaManager().getMeta(this.entityType), method, args);
+                    var result = handler.handle(this, this.executor, this.executor.getSource().getDialect().getBuilder(), this.executor.getMetaManager().getMeta(this.entityType), method, args);
+
+                    return result;
                 }
 
                 // 如果没有注册方法处理器，那么就查找 Sql 资源

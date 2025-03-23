@@ -61,6 +61,7 @@
         <druid.version>1.2.12</druid.version>
         <ip2region.version>2.7.0</ip2region.version>
         <yauaa.version>7.17.0</yauaa.version>
+        <common-io.version>2.19.0</common-io.version>
 
         <jakarta-servlet-api.version>6.0.0</jakarta-servlet-api.version>
         <jakarta-annotation-api.version>2.1.1</jakarta-annotation-api.version>
@@ -191,6 +192,12 @@
                 <groupId>com.google.guava</groupId>
                 <artifactId>guava</artifactId>
                 <version>${guava.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${common-io.version}</version>
             </dependency>
 
             <!-- 加解密算法 -->

@@ -326,7 +326,7 @@ public class TestMapper {
 
         zhangs.setName("张叁");
         var updated = this.accountMapper.update(zhangs);
-        assertTrue(updated);
+        assertTrue(updated > 0);
 
         var record = this.accountMapper.findById(zhangs.getId());
         assertNotNull(record);
@@ -337,7 +337,7 @@ public class TestMapper {
         updateBy.setName("张三");
         updateBy.updateModifier("sa");
         updated = this.accountMapper.updateBy(updateBy);
-        assertTrue(updated);
+        assertTrue(updated > 0);
 
         record = this.accountMapper.findById(zhangs.getId());
         assertNotNull(record);

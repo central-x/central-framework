@@ -27,14 +27,13 @@ package central.net.http.executor.okhttp;
 import central.net.http.HttpRequest;
 import central.net.http.HttpResponse;
 import central.net.http.body.Body;
+import central.net.http.body.EmptyBody;
+import central.net.http.body.InputStreamBody;
+import central.net.http.body.ReusableBody;
 import lombok.Getter;
 import okhttp3.Response;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-
-import java.io.IOException;
-import java.io.InputStream;
 
 /// OKHttp Response
 ///
@@ -53,49 +52,15 @@ public class OkHttpResponse extends HttpResponse {
         super(request);
         this.response = response;
         this.response.headers().forEach(header -> this.headers.add(header.getFirst(), header.getSecond()));
-        this.body = new ResponseBody(this.headers, response.body());
+        if (this.response.body() != null) {
+            this.body = new ReusableBody(new InputStreamBody(response.body().byteStream(), this.headers));
+        } else {
+            this.body = new EmptyBody();
+        }
     }
 
     @Override
     public HttpStatus getStatus() {
         return HttpStatus.resolve(response.code());
-    }
-
-    private static class ResponseBody implements Body {
-
-        private final okhttp3.ResponseBody body;
-
-        @Getter
-        private final HttpHeaders headers;
-
-        private ResponseBody(HttpHeaders headers, okhttp3.ResponseBody body) {
-            this.headers = headers;
-            this.body = body;
-        }
-
-        @Override
-        public MediaType getContentType() {
-            return this.headers.getContentType();
-        }
-
-        @Override
-        public Long getContentLength() {
-            return this.headers.getContentLength();
-        }
-
-        @Override
-        public InputStream getInputStream() throws IOException {
-            return this.body.byteStream();
-        }
-
-        @Override
-        public String description() {
-            return "<binary>";
-        }
-
-        @Override
-        public void close() throws Exception {
-            this.body.close();
-        }
     }
 }

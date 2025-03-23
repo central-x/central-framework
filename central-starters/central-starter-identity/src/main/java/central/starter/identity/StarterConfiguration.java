@@ -28,6 +28,7 @@ import central.starter.identity.exception.UnauthenticatedExceptionHandler;
 import central.starter.identity.exception.UnauthorizedExceptionHandler;
 import central.starter.identity.shiro.SecurityRealm;
 import central.starter.identity.shiro.ShiroFilter;
+import central.starter.identity.shiro.permission.PrioritiedPermissionResolver;
 import central.starter.identity.shiro.resolver.ClassAnnotationResolver;
 import central.starter.identity.shiro.resolver.MethodAnnotationResolver;
 import jakarta.servlet.Filter;
@@ -66,6 +67,10 @@ public class StarterConfiguration {
         // 禁用会话调度器
         var manager = new DefaultSessionManager();
         manager.setSessionValidationSchedulerEnabled(false);
+
+        // 设置权限解析器
+        // 支持 * 的权限参数匹配
+        realm.setPermissionResolver(new PrioritiedPermissionResolver());
 
         // 关闭 Shiro 自带的 Session，因为微服务是无状态的，每个请求的会话都是重新生成的
         var subjectDao = new DefaultSubjectDAO();
