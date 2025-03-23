@@ -45,7 +45,6 @@
         <java.version>17</java.version>
         <spring-cloud.version>2022.0.4</spring-cloud.version>
         <jsr305.version>3.0.2</jsr305.version>
-        <dockerfile-maven-plugin.version>1.4.13</dockerfile-maven-plugin.version>
         <bcpkix-jdk15on.version>1.70</bcpkix-jdk15on.version>
         <bcprov-jdk15on.version>1.70</bcprov-jdk15on.version>
         <graphql.version>19.2</graphql.version>
@@ -63,12 +62,16 @@
         <yauaa.version>7.17.0</yauaa.version>
         <common-io.version>2.19.0</common-io.version>
 
+        <!-- jakarta versions -->
         <jakarta-servlet-api.version>6.0.0</jakarta-servlet-api.version>
         <jakarta-annotation-api.version>2.1.1</jakarta-annotation-api.version>
         <jakarta-validation-api.version>3.0.2</jakarta-validation-api.version>
         <jakarta-persistence-api.version>3.1.0</jakarta-persistence-api.version>
         <jakarta-el-api.version>5.0.1</jakarta-el-api.version>
         <jakarta-el.version>5.0.0-M1</jakarta-el.version>
+
+        <!-- maven plugin versions -->
+        <dockerfile-maven-plugin.version>1.4.13</dockerfile-maven-plugin.version>
     </properties>
 
     <!-- 依赖版本管理 -->
@@ -403,6 +406,25 @@
                 <artifactId>maven-resources-plugin</artifactId>
                 <configuration>
                     <encoding>${project.build.sourceEncoding}</encoding>
+                </configuration>
+            </plugin>
+            <!-- 自定义清除目录 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <configuration>
+                    <filesets>
+                        <fileset>
+                            <directory>.</directory>
+                            <includes>
+                                <include>logs/</include>
+                                <include>tmp/</include>
+                                <include>cache/</include>
+                                <include>data/</include>
+                                <include>*.iml</include>
+                            </includes>
+                        </fileset>
+                    </filesets>
                 </configuration>
             </plugin>
 
