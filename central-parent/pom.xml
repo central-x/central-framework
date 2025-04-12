@@ -61,6 +61,7 @@
         <ip2region.version>2.7.0</ip2region.version>
         <yauaa.version>7.17.0</yauaa.version>
         <common-io.version>2.19.0</common-io.version>
+        <openapi.version>2.2.0</openapi.version>
 
         <!-- jakarta versions -->
         <jakarta-servlet-api.version>6.0.0</jakarta-servlet-api.version>
@@ -319,6 +320,12 @@
                 <groupId>nl.basjes.parse.useragent</groupId>
                 <artifactId>yauaa</artifactId>
                 <version>${yauaa.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${openapi.version}</version>
             </dependency>
 
             <!-- 压力测试 -->
