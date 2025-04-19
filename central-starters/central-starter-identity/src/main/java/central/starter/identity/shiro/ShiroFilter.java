@@ -104,7 +104,11 @@ public class ShiroFilter extends BasicHttpAuthenticationFilter {
         // 再从 Header 中取
         jwt = request.getHeader(this.properties.getCookie());
         if (Stringx.isNotBlank(jwt)) {
-            return jwt;
+            if (jwt.startsWith("Bearer ")) {
+                return Stringx.removePrefix(jwt, "Bearer ");
+            } else {
+                return jwt;
+            }
         }
 
         // 最后再从参数里取
